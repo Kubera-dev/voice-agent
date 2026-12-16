@@ -1,0 +1,25 @@
+name: Build Windows installer
+on:
+  workflow_dispatch: {}
+  push:
+    tags: ["v*"]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -r requirements.txt pyinstaller
+      - name: Build app
+        run: pyinstaller --noconfirm --onedir --console --name VoiceAgent --collect-submodules pyttsx3 --collect-all speech_recognition --hidden-import comtypes --hidden-import win32com.client agent.py
+      - name: Install Inno Setup
+        run: choco install innosetup -y
+      - name: Build installer
+        run: '& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer.iss'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VoiceAgent-Setup
+          path: installer_output/VoiceAgent-Setup.exe
