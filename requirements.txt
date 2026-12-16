@@ -1,0 +1,9 @@
+anthropic
+pyautogui
+pillow
+mss
+pyttsx3
+SpeechRecognition
+pyaudio
+pywin32
+comtypes
